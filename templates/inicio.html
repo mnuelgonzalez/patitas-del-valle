@@ -3,8 +3,39 @@
 {% block titulo %}Inicio{% endblock %}
 
 {% block contenido %}
-<section class="portada text-center mb-5">
-  <h1 class="display-5">Todo para su mejor amigo, en Cali</h1>
-  <p class="lead">Alimento, accesorios y servicios de peluquería, veterinaria y paseos con cita.</p>
+<section class="hero-patitas mb-5">
+  <h1>Todo para tu mejor amigo 🐶🐱</h1>
+  <p class="lead">
+    Alimento, accesorios y servicios de peluquería, veterinaria y paseos con cita.
+    <br>Hecho con amor en Cali.
+  </p>
+  <div class="mt-4">
+    <a href="#" class="btn btn-patitas me-2">Ver productos</a>
+    <a href="#" class="btn btn-patitas btn-patitas-coral">Agendar cita</a>
+  </div>
+</section>
+
+<section class="row g-4 text-center">
+  <div class="col-md-4">
+    <div class="card-patitas p-4">
+      <div style="font-size: 3rem;">🛍️</div>
+      <h3 class="texto-morado mt-3">Tienda</h3>
+      <p class="text-muted">Productos de calidad para el cuidado de tu mascota.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-patitas p-4">
+      <div style="font-size: 3rem;">✂️</div>
+      <h3 class="texto-coral mt-3">Servicios</h3>
+      <p class="text-muted">Peluquería, veterinaria y paseos con profesionales.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-patitas p-4">
+      <div style="font-size: 3rem;">📅</div>
+      <h3 class="texto-morado mt-3">Agenda</h3>
+      <p class="text-muted">Reserva tu cita en línea de forma rápida y sencilla.</p>
+    </div>
+  </div>
 </section>
 {% endblock %}
