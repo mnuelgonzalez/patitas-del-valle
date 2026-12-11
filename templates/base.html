@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +9,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="{% static 'css/patitas.css' %}" rel="stylesheet">
 </head>
+
 <body>
 
   <!-- ===== NAVBAR ===== -->
@@ -16,8 +18,8 @@
       <a class="navbar-brand" href="{% url 'inicio' %}">
         <span class="huella">🐾</span> Patitas del Valle
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-              aria-controls="menu" aria-expanded="false" aria-label="Mostrar menú">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu"
+        aria-expanded="false" aria-label="Mostrar menú">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="menu">
@@ -29,6 +31,20 @@
         </ul>
         <ul class="navbar-nav ms-auto align-items-lg-center">
           {# menu-carrito #}
+          {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'inicio' %}">👤 {{ user.first_name|default:user.username }}</a>
+          </li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-light ms-lg-2" type="submit">Cerrar sesión</button>
+            </form>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Ingresar</a></li>
+          <li class="nav-item"><a class="btn btn-sm btn-light ms-lg-2" href="{% url 'registro' %}">Crear cuenta</a></li>
+          {% endif %}
           {# menu-derecha #}
         </ul>
       </div>
@@ -64,4 +80,5 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

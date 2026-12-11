@@ -11,13 +11,15 @@ body {
 }
 
 /* --- Navbar propia --- */
-.nav-patitas {
+.nav-patitas,
+.barra-patitas {
   background: linear-gradient(90deg, #6C63FF 0%, #8B7BFF 100%);
   padding: 1rem 0;
   box-shadow: 0 4px 20px rgba(108, 99, 255, 0.25);
 }
 
-.nav-patitas .navbar-brand {
+.nav-patitas .navbar-brand,
+.barra-patitas .navbar-brand {
   font-weight: 800;
   font-size: 1.4rem;
   color: #FFFFFF !important;
@@ -27,11 +29,13 @@ body {
   gap: 0.5rem;
 }
 
-.nav-patitas .navbar-brand .huella {
+.nav-patitas .navbar-brand .huella,
+.barra-patitas .navbar-brand .huella {
   font-size: 1.6rem;
 }
 
-.nav-patitas .nav-link {
+.nav-patitas .nav-link,
+.barra-patitas .nav-link {
   color: rgba(255, 255, 255, 0.9) !important;
   font-weight: 500;
   margin: 0 0.3rem;
@@ -40,13 +44,15 @@ body {
   transition: all 0.2s ease;
 }
 
-.nav-patitas .nav-link:hover {
+.nav-patitas .nav-link:hover,
+.barra-patitas .nav-link:hover {
   background-color: rgba(255, 255, 255, 0.15);
   color: #FFFFFF !important;
 }
 
-/* --- Portada --- */
-.hero-patitas {
+/* --- Portada / Hero --- */
+.hero-patitas,
+.portada {
   background: linear-gradient(135deg, #6C63FF 0%, #FF6584 100%);
   color: #FFFFFF;
   border-radius: 24px;
@@ -57,7 +63,8 @@ body {
   overflow: hidden;
 }
 
-.hero-patitas::before {
+.hero-patitas::before,
+.portada::before {
   content: "🐾";
   position: absolute;
   font-size: 15rem;
@@ -67,7 +74,8 @@ body {
   transform: rotate(-15deg);
 }
 
-.hero-patitas h1 {
+.hero-patitas h1,
+.portada h1 {
   font-size: 3rem;
   font-weight: 800;
   margin-bottom: 1rem;
@@ -75,7 +83,8 @@ body {
   z-index: 1;
 }
 
-.hero-patitas .lead {
+.hero-patitas .lead,
+.portada .lead {
   font-size: 1.25rem;
   opacity: 0.95;
   max-width: 600px;
@@ -85,38 +94,57 @@ body {
 }
 
 /* --- Botones --- */
-.btn-patitas {
-  background-color: #6C63FF;
-  color: #FFFFFF;
-  border: none;
-  padding: 0.75rem 2rem;
+.btn-patitas,
+.btn-patitas-outline {
+  padding: 0.7rem 1.8rem;
   border-radius: 50px;
   font-weight: 600;
   text-decoration: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   transition: all 0.3s ease;
+  line-height: 1.5;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  min-height: 48px;
+  vertical-align: middle; 
+  font-family: inherit; 
+}
+
+.btn-patitas {
+  background-color: #6C63FF;
+  color: #FFFFFF;
+  border-color: #6C63FF;
   box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
 }
 
 .btn-patitas:hover {
   background-color: #5A52E0;
+  border-color: #5A52E0;
   color: #FFFFFF;
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(108, 99, 255, 0.4);
 }
 
-.btn-patitas-coral {
-  background-color: #FF6584;
-  box-shadow: 0 4px 15px rgba(255, 101, 132, 0.3);
+.btn-patitas-outline {
+  background: transparent;
+  color: #6C63FF;
+  border-color: #6C63FF;
 }
 
-.btn-patitas-coral:hover {
-  background-color: #E8556F;
-  box-shadow: 0 8px 25px rgba(255, 101, 132, 0.4);
+.btn-patitas-outline:hover {
+  background: #6C63FF;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(108, 99, 255, 0.3);
 }
 
 /* --- Tarjetas --- */
-.card-patitas {
+.card-patitas,
+.tarjeta-producto,
+.tarjeta-servicio {
   background: #FFFFFF;
   border: none;
   border-radius: 16px;
@@ -125,13 +153,45 @@ body {
   overflow: hidden;
 }
 
-.card-patitas:hover {
+.card-patitas:hover,
+.tarjeta-producto:hover,
+.tarjeta-servicio:hover {
   transform: translateY(-5px);
   box-shadow: 0 12px 30px rgba(108, 99, 255, 0.15);
 }
 
+/* --- Imágenes de productos --- */
+.imagen-producto {
+  height: 180px;
+  object-fit: cover;
+  background-color: #e8efe9;
+}
+
+.sin-imagen {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  background-color: #e8efe9;
+}
+
+/* --- Precios --- */
+.precio {
+  color: #6C63FF;
+  font-weight: 700;
+}
+
+/* --- Etiquetas/Badges --- */
+.etiqueta {
+  background-color: #6C63FF;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
 /* --- Footer --- */
-.footer-patitas {
+.footer-patitas,
+.pie-patitas {
   background: linear-gradient(90deg, #2D3142 0%, #3D4258 100%);
   color: #F8F9FF;
   padding: 2rem 0;
@@ -139,7 +199,8 @@ body {
   text-align: center;
 }
 
-.footer-patitas .huella-footer {
+.footer-patitas .huella-footer,
+.pie-patitas .huella-footer {
   font-size: 1.5rem;
   margin: 0 0.3rem;
 }
@@ -154,3 +215,34 @@ body {
 .texto-morado { color: #6C63FF; }
 .texto-coral { color: #FF6584; }
 .fondo-crema { background-color: #F8F9FF; }
+
+/* --- Formularios --- */
+.form-control:focus,
+.form-select:focus {
+  border-color: #6C63FF;
+  box-shadow: 0 0 0 0.2rem rgba(108, 99, 255, 0.15);
+}
+
+/* --- Tablas --- */
+.table thead {
+  background-color: #6C63FF;
+  color: white;
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(108, 99, 255, 0.05);
+}
+
+/* --- Badges de estado --- */
+.badge.bg-warning.text-dark {
+  background-color: #FF6584 !important;
+  color: white !important;
+}
+
+.badge.bg-success {
+  background-color: #6C63FF !important;
+}
+
+.badge.bg-danger {
+  background-color: #FF6584 !important;
+}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Iniciar sesión{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h1 class="h3 mb-3 texto-morado">Iniciar sesión</h1>
+
+        {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ siguiente }}">
+            <div class="mb-3">
+                <label class="form-label" for="username">Usuario</label>
+                <input class="form-control" type="text" id="username" name="username" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Contraseña</label>
+                <input class="form-control" type="password" id="password" name="password" required>
+            </div>
+            <div class="d-flex align-items-center gap-2 mt-3">
+                <button class="btn-patitas" type="submit">Entrar</button>
+                <a class="btn-patitas-outline" href="{% url 'registro' %}">Crear cuenta</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
