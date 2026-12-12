@@ -1,30 +1,44 @@
+import os
 from pathlib import Path
+
+import dj_database_url
 from django.contrib.messages import constants as mensajes
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
-
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ciuadxfop8ufhad)_$%m7&s-1muh!t#bkrk@(lde3)n(x+qe3_'
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "django-insecure-ciuadxfop8ufhad)_$%m7&s-1muh!t#bkrk@(lde3)n(x+qe3_",
+)
 
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "True") == "True"
+
+if not DEBUG and "SECRET_KEY" not in os.environ:
+    raise RuntimeError("Falta la variable de entorno SECRET_KEY en el servidor.")
+
 ALLOWED_HOSTS = []
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS = [f"https://{RENDER_EXTERNAL_HOSTNAME}"]
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
 
 INSTALLED_APPS = [
     "jazzmin",
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
     "app_usuarios",
     "app_catalogo",
     "app_pedidos",
@@ -32,98 +46,104 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # ✅ NUEVO: justo debajo de SecurityMiddleware
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = 'pr_patitas.urls'
+ROOT_URLCONF = "pr_patitas.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / "templates"],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
                 "app_pedidos.context_processors.datos_carrito",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'pr_patitas.wsgi.application'
+WSGI_APPLICATION = "pr_patitas.wsgi.application"
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=300,
+        conn_health_checks=True,
+    )
 }
 
 
 # Password validation
-# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'es-co'
-
-TIME_ZONE = 'America/Bogota'
-
+LANGUAGE_CODE = "es-co"
+TIME_ZONE = "America/Bogota"
 USE_I18N = True
-
 USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
-
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
-
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
+STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+
+# STATIC_ROOT siempre debe existir (collectstatic lo necesita en desarrollo y producción)
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# En el servidor (DEBUG = False) los estáticos los sirve WhiteNoise con compresión.
+if not DEBUG:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
+
+
+# Media files (fotos subidas por el admin)
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+
+# Default primary key field type
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Mensajes de Django
+
 MESSAGE_TAGS = {mensajes.ERROR: "danger"}
 
-LOGIN_URL = "/usuarios/login/"
 
+# Sesión y login
+
+LOGIN_URL = "/usuarios/login/"
 SESSION_COOKIE_AGE = 60 * 60 * 24
+
+
+# Separador de miles en precios
 
 USE_THOUSAND_SEPARATOR = True
 
@@ -131,15 +151,12 @@ USE_THOUSAND_SEPARATOR = True
 # DJANGO-JAZZMIN · Tema del panel de administración
 
 JAZZMIN_SETTINGS = {
-    # Títulos
     "site_title": "Patitas del Valle",
     "site_header": "Patitas del Valle",
     "site_brand": "🐾 Patitas del Valle",
     "site_logo": None,
     "welcome_sign": "Bienvenido(a) al panel de administración",
     "copyright": "Patitas del Valle · Cali, Valle del Cauca",
-
-    # Búsqueda
     "search_model": ["app_catalogo.Producto", "app_usuarios.Perfil"],
     "topmenu_links": [
         {"name": "Inicio", "url": "admin:index", "permissions": ["auth.view_user"]},
@@ -148,15 +165,11 @@ JAZZMIN_SETTINGS = {
         {"model": "app_pedidos.Pedido"},
         {"model": "app_agenda.Cita"},
     ],
-
-    # Iconos de usuario
     "user_avatar": None,
     "show_sidebar": True,
     "navigation_expanded": True,
     "hide_apps": [],
     "hide_models": [],
-
-    # Orden de las apps en el menú lateral
     "order_with_respect_to": [
         "app_catalogo",
         "app_pedidos",
@@ -164,8 +177,6 @@ JAZZMIN_SETTINGS = {
         "app_usuarios",
         "auth",
     ],
-
-    # Iconos por app (Font Awesome 5)
     "icons": {
         "app_catalogo": "fas fa-bone",
         "app_catalogo.Producto": "fas fa-box-open",
@@ -183,8 +194,6 @@ JAZZMIN_SETTINGS = {
         "auth.User": "fas fa-user",
         "auth.Group": "fas fa-users",
     },
-
-    # Páginas personalizadas
     "changeform_format": "horizontal_tabs",
     "default_ui_theme": "Cerulean",
 }
