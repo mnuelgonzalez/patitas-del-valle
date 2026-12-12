@@ -34,6 +34,10 @@
           <li class="nav-item"><a class="nav-link" href="{% url 'inicializar' %}" title="Cargar datos de ejemplo">Cargar
               Datos</a></li>
           {% endif %}
+          {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'mis_pedidos' %}">Mis pedidos</a></li>
+          {# menu-citas #}
+          {% endif %}
           {# menu-izquierda #}
         </ul>
         <ul class="navbar-nav ms-auto align-items-lg-center">
@@ -43,8 +47,7 @@
             </a>
           </li>
           {% if user.is_authenticated %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'perfil' %}">👤 {{ user.first_name|default:user.username
-              }}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'perfil' %}">👤 {{ user.first_name|default:user.username }}</a></li>
           <li class="nav-item">
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}

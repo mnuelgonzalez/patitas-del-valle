@@ -55,10 +55,16 @@ class DetallePedido(models.Model):
         Producto,
         on_delete=models.PROTECT
     )
-    nombre_copiado = models.CharField(max_length=120)
+    nombre_producto = models.CharField(max_length=120)  # ✅ Nombre correcto
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
-    cantidad = models.PositiveIntegerField(default=1)
-    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+    cantidad = models.PositiveIntegerField()
+
+    @property
+    def subtotal(self):
+        return self.precio_unitario * self.cantidad
+
+    def __str__(self):
+        return f"{self.cantidad} x {self.nombre_producto}"
 
     def __str__(self):
         return f"{self.cantidad} x {self.nombre_copiado}"
