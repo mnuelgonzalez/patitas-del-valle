@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -7,7 +8,8 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .models import Perfil
+from .models import Mascota, Perfil
+from .permisos import crear_roles
 
 CAMPOS_REGISTRO = ("username", "first_name", "last_name", "email", "telefono", "direccion", "barrio")
 
@@ -78,6 +80,9 @@ def registro(request):
                 barrio=datos["barrio"],
             )
 
+            cliente, _ = crear_roles()
+            usuario.groups.add(cliente)
+
             login(request, usuario)
             messages.success(
                 request, f"¡Bienvenido(a), {usuario.first_name} {usuario.last_name}! Su cuenta fue creada correctamente."
@@ -119,3 +124,43 @@ def cerrar_sesion(request):
     logout(request)
     messages.info(request, "Su sesión se cerró correctamente.")
     return redirect("inicio")
+
+@login_required
+def perfil(request):
+    perfil_cliente, _ = Perfil.objects.get_or_create(usuario=request.user)
+    mascotas = Mascota.objects.filter(propietario=request.user)
+    return render(request, "app_usuarios/perfil.html", {"perfil": perfil_cliente, "mascotas": mascotas})
+
+
+@login_required
+def nueva_mascota(request):
+    errores = []
+    datos = {}
+
+    if request.method == "POST":
+        datos = {campo: request.POST.get(campo, "").strip() for campo in ("nombre", "especie", "raza", "edad_anios")}
+        especies_validas = [codigo for codigo, _ in Mascota.ESPECIES]
+
+        if not datos["nombre"]:
+            errores.append("El nombre de la mascota es obligatorio.")
+        if datos["especie"] not in especies_validas:
+            errores.append("Seleccione una especie válida.")
+        if not datos["edad_anios"].isdigit() or int(datos["edad_anios"]) > 40:
+            errores.append("La edad debe ser un número entero entre 0 y 40.")
+
+        if not errores:
+            Mascota.objects.create(
+                propietario=request.user,
+                nombre=datos["nombre"],
+                especie=datos["especie"],
+                raza=datos["raza"],
+                edad_anios=int(datos["edad_anios"]),
+            )
+            messages.success(request, f"{datos['nombre']} fue registrado(a) correctamente.")
+            return redirect("perfil")
+
+    return render(
+        request,
+        "app_usuarios/mascota_form.html",
+        {"errores": errores, "datos": datos, "especies": Mascota.ESPECIES},
+    )
