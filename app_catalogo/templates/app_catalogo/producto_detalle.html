@@ -21,7 +21,12 @@
         <p class="text-success">Unidades disponibles: {{ producto.stock }}</p>
         {% if producto.stock > 0 and producto.stock < 5 %} <p class="text-warning fw-bold">¡Quedan pocas unidades!</p>
             {% endif %}
-            {# formulario-carrito #}
+            <form method="post" action="{% url 'agregar_al_carrito' producto.id %}" class="d-flex gap-2"
+                style="max-width: 320px;">
+                {% csrf_token %}
+                <input class="form-control" type="number" name="cantidad" value="1" min="1" max="{{ producto.stock }}">
+                <button class="btn-patitas" type="submit">Agregar al carrito</button>
+            </form>
             {% else %}
             <p class="text-danger fw-bold">Producto agotado por el momento.</p>
             {% endif %}
