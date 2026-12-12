@@ -3,39 +3,52 @@
 {% block titulo %}Inicio{% endblock %}
 
 {% block contenido %}
-<section class="hero-patitas mb-5">
-  <h1>Todo para tu mejor amigo 🐶🐱</h1>
-  <p class="lead">
-    Alimento, accesorios y servicios de peluquería, veterinaria y paseos con cita.
-    <br>Hecho con amor en Cali.
-  </p>
+<section class="hero-patitas text-center mb-5">
+  <h1 class="display-5">Todo para su mejor amigo, en Cali</h1>
+  <p class="lead">Alimento, accesorios y servicios de peluquería, veterinaria y paseos con cita.</p>
   <div class="mt-4">
-    <a href="#" class="btn btn-patitas me-2">Ver productos</a>
-    <a href="#" class="btn btn-patitas btn-patitas-coral">Agendar cita</a>
+    <a class="btn-patitas me-2" href="{% url 'lista_productos' %}">Ver productos</a>
+    <a class="btn-patitas-coral" href="{% url 'lista_servicios' %}">Agendar un servicio</a>
   </div>
 </section>
 
-<section class="row g-4 text-center">
-  <div class="col-md-4">
-    <div class="card-patitas p-4">
-      <div style="font-size: 3rem;">🛍️</div>
-      <h3 class="texto-morado mt-3">Tienda</h3>
-      <p class="text-muted">Productos de calidad para el cuidado de tu mascota.</p>
+<h2 class="mb-3 texto-morado">Productos destacados</h2>
+<div class="row g-3 mb-5">
+  {% for producto in destacados %}
+  <div class="col-sm-6 col-lg-3">
+    <div class="card-patitas h-100">
+      {% if producto.imagen %}
+      <img class="card-img-top imagen-producto" src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+      {% else %}
+      <div class="sin-imagen">🦴</div>
+      {% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ producto.nombre }}</h5>
+        <p class="precio mb-2">${{ producto.precio|floatformat:0 }}</p>
+        <a class="btn-patitas btn-sm" href="{% url 'detalle_producto' producto.id %}">Ver detalle</a>
+      </div>
     </div>
   </div>
+  {% empty %}
+  <p class="text-muted">Aún no hay productos cargados.</p>
+  {% endfor %}
+</div>
+
+<h2 class="mb-3 texto-coral">Nuestros servicios</h2>
+<div class="row g-3">
+  {% for servicio in servicios %}
   <div class="col-md-4">
-    <div class="card-patitas p-4">
-      <div style="font-size: 3rem;">✂️</div>
-      <h3 class="texto-coral mt-3">Servicios</h3>
-      <p class="text-muted">Peluquería, veterinaria y paseos con profesionales.</p>
+    <div class="card-patitas h-100">
+      <div class="card-body">
+        <span class="etiqueta badge mb-2">{{ servicio.get_tipo_display }}</span>
+        <h5 class="card-title">{{ servicio.nombre }}</h5>
+        <p class="card-text">{{ servicio.descripcion }}</p>
+        <p class="precio mb-0">${{ servicio.precio|floatformat:0 }}</p>
+      </div>
     </div>
   </div>
-  <div class="col-md-4">
-    <div class="card-patitas p-4">
-      <div style="font-size: 3rem;">📅</div>
-      <h3 class="texto-morado mt-3">Agenda</h3>
-      <p class="text-muted">Reserva tu cita en línea de forma rápida y sencilla.</p>
-    </div>
-  </div>
-</section>
+  {% empty %}
+  <p class="text-muted">Aún no hay servicios cargados.</p>
+  {% endfor %}
+</div>
 {% endblock %}
