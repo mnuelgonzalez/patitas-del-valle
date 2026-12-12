@@ -1,6 +1,8 @@
 from django.shortcuts import render
 
 from app_catalogo.models import Producto, Servicio
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import render
 
 
 def inicio(request):
@@ -9,3 +11,7 @@ def inicio(request):
         "servicios": Servicio.objects.filter(activo=True)[:3],
     }
     return render(request, "inicio.html", contexto)
+
+def acceso_restringido(request):
+    """Vista de prueba que siempre lanza 403."""
+    raise PermissionDenied

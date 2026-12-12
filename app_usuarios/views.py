@@ -38,8 +38,11 @@ def validar_registro(datos, password, password2):
     elif User.objects.filter(email__iexact=correo).exists():
         errores.append("Ya existe una cuenta con ese correo electrónico.")
 
-    if datos["telefono"] and not datos["telefono"].isdigit():
-        errores.append("El teléfono debe contener solo números.")
+    if datos["telefono"]:
+        if not datos["telefono"].isdigit():
+            errores.append("El teléfono debe contener solo números.")
+        elif len(datos["telefono"]) != 10:
+            errores.append("El teléfono debe tener 10 dígitos.")
 
     if password != password2:
         errores.append("Las contraseñas no coinciden.")

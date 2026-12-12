@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Sin permiso{% endblock %}
+
+{% block contenido %}
+<div class="text-center py-5">
+  <p class="display-1">🔒</p>
+  <h1 class="texto-morado">No tiene permiso para ver esta página</h1>
+  <p class="lead">Esta sección es exclusiva para administradores de Patitas del Valle.</p>
+  <a class="btn-patitas" href="{% url 'inicio' %}">Volver al inicio</a>
+</div>
+{% endblock %}

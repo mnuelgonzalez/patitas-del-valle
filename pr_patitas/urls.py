@@ -16,6 +16,7 @@ urlpatterns = [
     path('catalogo/', include('app_catalogo.urls')),
     path('tienda/', include('app_pedidos.urls')),
     path('agenda/', include('app_agenda.urls')),
+    path('acceso-restringido/', views.acceso_restringido, name='acceso_restringido'),
 ]
 
 if settings.DEBUG:
