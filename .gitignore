@@ -1,26 +1,26 @@
 # Entorno virtual
 ev_patitas/
+venv/
+.venv/
 
-# Caché de Python
+# Python
 __pycache__/
 *.pyc
-*.pyo
 
-# Base de datos local
+# Secretos y datos locales (NUNCA se suben a GitHub)
+.env
 db.sqlite3
-
-# Archivos de usuario (fotos subidas)
 media/
 
-# Archivos estáticos compilados
+# Archivos que se generan al desplegar
 staticfiles/
 
-# Variables de entorno
-.env
-
-# IDE
+# Editor y sistema
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
 
-# Caché de pruebas
-.pytest_cache/
+# Informes locales
+revision_despliegue.csv
+resultados.xml
