@@ -12,62 +12,125 @@
 
 <body>
 
-  <!-- ===== NAVBAR ===== -->
-  <nav class="navbar navbar-expand-lg nav-patitas">
+  <!-- ===== NAVBAR SUPERIOR (limpio) ===== -->
+  <nav class="navbar nav-patitas">
     <div class="container">
+      <!-- Botón hamburguesa que abre el menú lateral -->
+      <button class="btn-menu-lateral" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuLateral"
+        aria-controls="menuLateral" aria-label="Abrir menú">
+        ☰
+      </button>
+
       <a class="navbar-brand" href="{% url 'inicio' %}">
         <span class="huella">🐾</span> Patitas del Valle
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu"
-        aria-expanded="false" aria-label="Mostrar menú">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'inicio' %}">Inicio</a>
-          </li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'lista_productos' %}">Productos</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'lista_servicios' %}">Servicios</a></li>
-          {% if perms.app_catalogo.change_producto %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Administración</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'inicializar' %}" title="Cargar datos de ejemplo">Cargar
-              Datos</a></li>
-          {% endif %}
-          {% if user.is_authenticated %}
-          <li class="nav-item"><a class="nav-link text-nowrap" href="{% url 'mis_pedidos' %}">Pedidos</a></li>
-          <li class="nav-item"><a class="nav-link text-nowrap" href="{% url 'mis_citas' %}">Citas</a></li>
-          {% endif %}
-          {# menu-izquierda #}
-        </ul>
-        <ul class="navbar-nav ms-auto align-items-lg-center">
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'ver_carrito' %}">🛒 Carrito
-              <span class="badge bg-warning text-dark">${{ carrito_total|floatformat:0 }}</span>
-            </a>
-          </li>
-          {% if user.is_authenticated %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'perfil' %}">👤 {{ user.first_name|default:user.username }}</a></li>
-          <li class="nav-item">
-            <form method="post" action="{% url 'logout' %}">
-              {% csrf_token %}
-              <button class="btn btn-sm btn-outline-light ms-lg-2" type="submit">Cerrar sesión</button>
-            </form>
-          </li>
-          {% else %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Ingresar</a></li>
-          <li class="nav-item"><a class="btn btn-sm btn-light ms-lg-2" href="{% url 'registro' %}">Crear cuenta</a></li>
-          {% endif %}
-          {# menu-derecha #}
-        </ul>
-      </div>
+
+      <ul class="navbar-nav ms-auto flex-row align-items-center gap-2">
+        <!-- Carrito siempre visible -->
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'ver_carrito' %}">
+            🛒 <span class="badge bg-warning text-dark">{{ carrito_cantidad }}</span>
+          </a>
+        </li>
+
+        {% if user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link text-nowrap" href="{% url 'perfil' %}">👤 {{ user.first_name|default:user.username }}</a>
+        </li>
+        <li class="nav-item">
+          <form method="post" action="{% url 'logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-light" type="submit">Salir</button>
+          </form>
+        </li>
+        {% else %}
+        <li class="nav-item">
+          <a class="btn btn-sm btn-light" href="{% url 'login' %}">Ingresar</a>
+        </li>
+        {% endif %}
+      </ul>
     </div>
   </nav>
+
+  <!-- ===== MENÚ LATERAL (OFFCANVAS) ===== -->
+  <div class="offcanvas offcanvas-start menu-lateral" tabindex="-1" id="menuLateral"
+    aria-labelledby="menuLateralLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="menuLateralLabel">🐾 Menú</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body">
+
+      <!-- Sección general -->
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'inicio' %}">🏠 Inicio</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'lista_productos' %}">🛍️ Productos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'lista_servicios' %}">✂️ Servicios</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'ver_carrito' %}">🛒 Carrito ({{ carrito_cantidad }})</a>
+        </li>
+      </ul>
+
+      <!-- Sección cliente -->
+      {% if user.is_authenticated %}
+      <h6 class="seccion-lateral">Mi cuenta</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'perfil' %}">👤 Mi perfil</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'mis_pedidos' %}">📦 Mis pedidos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'mis_citas' %}">📅 Mis citas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'nueva_mascota' %}">🐶 Agregar mascota</a>
+        </li>
+      </ul>
+      {% else %}
+      <h6 class="seccion-lateral">Acceso</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'login' %}">🔐 Ingresar</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'registro' %}">📝 Crear cuenta</a>
+        </li>
+      </ul>
+      {% endif %}
+
+      <!-- Sección administrador -->
+      {% if perms.app_catalogo.change_producto %}
+      <h6 class="seccion-lateral">Administración</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'admin:index' %}">⚙️ Panel de control</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link-lateral" href="{% url 'inicializar' %}">📦 Cargar datos de ejemplo</a>
+        </li>
+      </ul>
+      {% endif %}
+
+      <!-- Marcadores del cuaderno (por si se necesitan en el futuro) -->
+      {# menu-izquierda #}
+      {# menu-carrito #}
+      {# menu-derecha #}
+      {# menu-citas #}
+
+    </div>
+  </div>
 
   <!-- ===== CONTENIDO PRINCIPAL ===== -->
   <main class="container my-5">
 
-    <!-- Zona de mensajes (framework messages de Django) -->
     {% for mensaje in messages %}
     <div class="alert alert-{{ mensaje.tags }} alert-patitas alert-dismissible fade show" role="alert">
       {{ mensaje }}
