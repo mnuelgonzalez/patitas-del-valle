@@ -184,6 +184,7 @@ body {
   box-shadow: 0 4px 20px rgba(45, 49, 66, 0.08);
   transition: all 0.3s ease;
   overflow: hidden;
+  padding: 1.5rem;
 }
 
 .card-patitas:hover,

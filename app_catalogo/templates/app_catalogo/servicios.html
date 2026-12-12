@@ -6,18 +6,20 @@
 <h1 class="h3 mb-3 texto-morado">Servicios con cita</h1>
 <p class="text-muted">Atendemos de lunes a sábado, de 8:00 a.m. a 5:00 p.m.</p>
 
-<div class="row g-3">
+<div class="row g-4">
   {% for servicio in servicios %}
   <div class="col-md-6 col-lg-4">
-    <div class="card-patitas h-100">
-      <div class="card-body">
+    <div class="card-patitas h-100 d-flex flex-column">
+      <div class="card-body flex-grow-1">
         <span class="etiqueta badge mb-2">{{ servicio.get_tipo_display }}</span>
         <h5 class="card-title">{{ servicio.nombre }}</h5>
         <p class="card-text">{{ servicio.descripcion }}</p>
-        <p class="mb-1"><span class="precio">${{ servicio.precio|floatformat:0 }}</span> · {{ servicio.duracion_minutos
-          }} min</p>
+        <p class="mb-1">
+          <span class="precio">${{ servicio.precio|floatformat:0 }}</span>
+          <span class="text-muted ms-2">· {{ servicio.duracion_minutos }} min</span>
+        </p>
       </div>
-      <div class="card-footer bg-transparent border-0">
+      <div class="card-footer bg-transparent border-0 pb-3">
         <a class="btn-patitas btn-sm" href="{% url 'agendar' servicio.id %}">Agendar cita</a>
       </div>
     </div>

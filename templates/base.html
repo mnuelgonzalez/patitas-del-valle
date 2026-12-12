@@ -35,8 +35,8 @@
               Datos</a></li>
           {% endif %}
           {% if user.is_authenticated %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'mis_pedidos' %}">Mis pedidos</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'mis_citas' %}">Mis citas</a></li>
+          <li class="nav-item"><a class="nav-link text-nowrap" href="{% url 'mis_pedidos' %}">Pedidos</a></li>
+          <li class="nav-item"><a class="nav-link text-nowrap" href="{% url 'mis_citas' %}">Citas</a></li>
           {% endif %}
           {# menu-izquierda #}
         </ul>
