@@ -14,7 +14,7 @@ from .permisos import crear_roles
 CAMPOS_REGISTRO = ("username", "first_name", "last_name", "email", "telefono", "direccion", "barrio")
 
 
-def validar_registro(datos, password, password2):
+def validar_registro(datos, password, password2, email2):
     """Devuelve una lista con los mensajes de error (vacía si todo está bien)."""
     errores = []
 
@@ -36,12 +36,15 @@ def validar_registro(datos, password, password2):
     elif User.objects.filter(username__iexact=datos["username"]).exists():
         errores.append("Ese nombre de usuario ya está en uso.")
 
+    # --- Correo electrónico ---
     if not datos.get("email"):
         errores.append("El correo electrónico es obligatorio.")
     elif "@" not in datos["email"] or "." not in datos["email"].split("@")[-1]:
         errores.append("El correo electrónico no es válido.")
     elif User.objects.filter(email__iexact=datos["email"]).exists():
         errores.append("Ya existe una cuenta con ese correo electrónico.")
+    elif email2 != datos["email"]:
+        errores.append("Los correos electrónicos no coinciden.")
 
     # Teléfono obligatorio
     if not datos.get("telefono"):
@@ -88,7 +91,8 @@ def registro(request):
         datos = {campo: request.POST.get(campo, "").strip() for campo in CAMPOS_REGISTRO}
         password = request.POST.get("password", "")
         password2 = request.POST.get("password2", "")
-        errores = validar_registro(datos, password, password2)
+        email2 = request.POST.get("email2", "").strip()
+        errores = validar_registro(datos, password, password2, email2)
 
         if not errores:
             usuario = User.objects.create_user(

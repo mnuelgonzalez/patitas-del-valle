@@ -19,7 +19,7 @@
                 <div class="col-md-6">
                     <label class="form-label" for="last_name">Apellido</label>
                     <input class="form-control" type="text" id="last_name" name="last_name"
-                        value="{{ datos.last_name }}">
+                        value="{{ datos.last_name }}" required>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="username">Nombre de usuario</label>
@@ -30,18 +30,26 @@
                     <label class="form-label" for="email">Correo electrónico</label>
                     <input class="form-control" type="email" id="email" name="email" value="{{ datos.email }}" required>
                 </div>
+                
+                {# ✅ NUEVO: Campo para confirmar el correo #}
+                <div class="col-md-6">
+                    <label class="form-label" for="email2">Confirme su correo electrónico</label>
+                    <input class="form-control" type="email" id="email2" name="email2" required>
+                    <div class="form-text">Escriba nuevamente su correo para confirmar.</div>
+                </div>
+
                 <div class="col-md-6">
                     <label class="form-label" for="telefono">Teléfono (solo números)</label>
-                    <input class="form-control" type="text" id="telefono" name="telefono" value="{{ datos.telefono }}">
+                    <input class="form-control" type="text" id="telefono" name="telefono" value="{{ datos.telefono }}" required>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="barrio">Barrio</label>
-                    <input class="form-control" type="text" id="barrio" name="barrio" value="{{ datos.barrio }}">
+                    <input class="form-control" type="text" id="barrio" name="barrio" value="{{ datos.barrio }}" required>
                 </div>
                 <div class="col-12">
                     <label class="form-label" for="direccion">Dirección de entrega</label>
                     <input class="form-control" type="text" id="direccion" name="direccion"
-                        value="{{ datos.direccion }}">
+                        value="{{ datos.direccion }}" required>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="password">Contraseña</label>
