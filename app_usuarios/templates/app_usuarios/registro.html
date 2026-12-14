@@ -30,8 +30,7 @@
                     <label class="form-label" for="email">Correo electrónico</label>
                     <input class="form-control" type="email" id="email" name="email" value="{{ datos.email }}" required>
                 </div>
-                
-                {# ✅ NUEVO: Campo para confirmar el correo #}
+
                 <div class="col-md-6">
                     <label class="form-label" for="email2">Confirme su correo electrónico</label>
                     <input class="form-control" type="email" id="email2" name="email2" required>
@@ -40,11 +39,19 @@
 
                 <div class="col-md-6">
                     <label class="form-label" for="telefono">Teléfono (solo números)</label>
-                    <input class="form-control" type="text" id="telefono" name="telefono" value="{{ datos.telefono }}" required>
+                    <input class="form-control" type="text" id="telefono" name="telefono" value="{{ datos.telefono }}"
+                        required>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="barrio">Barrio</label>
-                    <input class="form-control" type="text" id="barrio" name="barrio" value="{{ datos.barrio }}" required>
+                    <select class="form-select" id="barrio" name="barrio" required>
+                        <option value="" disabled {% if not datos.barrio %}selected{% endif %}>Seleccione un barrio
+                        </option>
+                        {% for barrio in barrios_validos %}
+                        <option value="{{ barrio }}" {% if datos.barrio == barrio %}selected{% endif %}>{{ barrio }}
+                        </option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div class="col-12">
                     <label class="form-label" for="direccion">Dirección de entrega</label>

@@ -11,6 +11,11 @@ from django.views.decorators.http import require_POST
 from .models import Mascota, Perfil
 from .permisos import crear_roles
 
+BARRIOS_VALIDOS = [
+    "San Fernando", "Granada", "El Peñón", "San Antonio", 
+    "Centro", "Ciudad Jardín", "Menga", "Pance", "Cañaveralejo", "Alfonso López"
+]
+
 CAMPOS_REGISTRO = ("username", "first_name", "last_name", "email", "telefono", "direccion", "barrio")
 
 
@@ -63,8 +68,8 @@ def validar_registro(datos, password, password2, email2):
     # Barrio obligatorio
     if not datos.get("barrio"):
         errores.append("El barrio es obligatorio.")
-    elif len(datos["barrio"]) < 2:
-        errores.append("El barrio debe tener al menos 2 letras.")
+    elif datos["barrio"] not in BARRIOS_VALIDOS:
+        errores.append("Seleccione un barrio válido de la lista.")
 
     # Contraseñas
     if not password:
@@ -119,7 +124,11 @@ def registro(request):
             )
             return redirect("inicio")
 
-    return render(request, "app_usuarios/registro.html", {"errores": errores, "datos": datos})
+    return render(request, "app_usuarios/registro.html", {
+        "errores": errores, 
+        "datos": datos,
+        "barrios_validos": BARRIOS_VALIDOS,
+    })
 
 
 def iniciar_sesion(request):
