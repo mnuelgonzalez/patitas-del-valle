@@ -18,33 +18,55 @@ def validar_registro(datos, password, password2):
     """Devuelve una lista con los mensajes de error (vacía si todo está bien)."""
     errores = []
 
-    if not datos["first_name"]:
+    # Campos de texto obligatorios (ya vienen con .strip() desde la vista)
+    if not datos.get("first_name"):
         errores.append("El nombre es obligatorio.")
     elif len(datos["first_name"]) < 2:
         errores.append("El nombre debe tener al menos 2 letras.")
+
+    if not datos.get("last_name"):
+        errores.append("El apellido es obligatorio.")
+    elif len(datos["last_name"]) < 2:
+        errores.append("El apellido debe tener al menos 2 letras.")
+
+    if not datos.get("username"):
+        errores.append("El nombre de usuario es obligatorio.")
     elif len(datos["username"]) > 150:
         errores.append("El nombre de usuario no puede superar los 150 caracteres.")
     elif User.objects.filter(username__iexact=datos["username"]).exists():
         errores.append("Ese nombre de usuario ya está en uso.")
 
-    if not datos["first_name"]:
-        errores.append("El nombre es obligatorio.")
-    elif len(datos["first_name"]) < 2:
-        errores.append("El nombre debe tener al menos 2 letras.")
-
-    correo = datos["email"]
-    if "@" not in correo or "." not in correo.split("@")[-1]:
+    if not datos.get("email"):
+        errores.append("El correo electrónico es obligatorio.")
+    elif "@" not in datos["email"] or "." not in datos["email"].split("@")[-1]:
         errores.append("El correo electrónico no es válido.")
-    elif User.objects.filter(email__iexact=correo).exists():
+    elif User.objects.filter(email__iexact=datos["email"]).exists():
         errores.append("Ya existe una cuenta con ese correo electrónico.")
 
-    if datos["telefono"]:
-        if not datos["telefono"].isdigit():
-            errores.append("El teléfono debe contener solo números.")
-        elif len(datos["telefono"]) != 10:
-            errores.append("El teléfono debe tener 10 dígitos.")
+    # Teléfono obligatorio
+    if not datos.get("telefono"):
+        errores.append("El teléfono es obligatorio.")
+    elif not datos["telefono"].isdigit():
+        errores.append("El teléfono debe contener solo números.")
+    elif len(datos["telefono"]) != 10:
+        errores.append("El teléfono debe tener 10 dígitos.")
 
-    if password != password2:
+    # Dirección obligatoria
+    if not datos.get("direccion"):
+        errores.append("La dirección es obligatoria.")
+    elif len(datos["direccion"]) < 5:
+        errores.append("La dirección debe tener al menos 5 caracteres.")
+
+    # Barrio obligatorio
+    if not datos.get("barrio"):
+        errores.append("El barrio es obligatorio.")
+    elif len(datos["barrio"]) < 2:
+        errores.append("El barrio debe tener al menos 2 letras.")
+
+    # Contraseñas
+    if not password:
+        errores.append("La contraseña es obligatoria.")
+    elif password != password2:
         errores.append("Las contraseñas no coinciden.")
     else:
         try:
@@ -88,8 +110,9 @@ def registro(request):
 
             login(request, usuario)
             messages.success(
-                request, f"¡Bienvenido(a), {usuario.first_name} {usuario.last_name}! Su cuenta fue creada correctamente."
-                )
+                request,
+                f"¡Bienvenido(a), {usuario.first_name} {usuario.last_name}! Su cuenta fue creada correctamente.",
+            )
             return redirect("inicio")
 
     return render(request, "app_usuarios/registro.html", {"errores": errores, "datos": datos})
@@ -127,6 +150,7 @@ def cerrar_sesion(request):
     logout(request)
     messages.info(request, "Su sesión se cerró correctamente.")
     return redirect("inicio")
+
 
 @login_required
 def perfil(request):
