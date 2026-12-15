@@ -2,10 +2,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.dateparse import parse_datetime
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from app_agenda.models import Cita
 from app_catalogo.models import Producto, Servicio
-from app_usuarios.models import Perfil
+from app_usuarios.models import Mascota, Perfil
 from app_usuarios.permisos import es_administrador
 
 from . import carrito
@@ -95,11 +98,19 @@ def confirmar_pedido(request):
         messages.warning(request, "Su carrito está vacío. Agregue productos o servicios antes de confirmar.")
         return redirect("lista_productos")
 
+    # Verificar si hay servicios en el carrito
+    hay_servicios = any(item["tipo"] == "servicio" for item in items)
+
+    # ✅ Obtener mascotas del usuario (para el selector)
+    mascotas_del_cliente = Mascota.objects.filter(propietario=request.user) if hay_servicios else []
+
     perfil = Perfil.objects.filter(usuario=request.user).first()
     datos = {
         "direccion_entrega": perfil.direccion if perfil else "",
         "metodo_pago": "CONTRAENTREGA",
         "notas": "",
+        "fecha_cita": "",
+        "mascota_id": "",  
     }
     errores = []
 
@@ -108,6 +119,8 @@ def confirmar_pedido(request):
             "direccion_entrega": request.POST.get("direccion_entrega", "").strip(),
             "metodo_pago": request.POST.get("metodo_pago", ""),
             "notas": request.POST.get("notas", "").strip(),
+            "fecha_cita": request.POST.get("fecha_cita", "").strip(),
+            "mascota_id": request.POST.get("mascota_id", "").strip(), 
         }
         metodos_validos = [codigo for codigo, _ in Pedido.METODOS_PAGO]
 
@@ -116,6 +129,25 @@ def confirmar_pedido(request):
         if datos["metodo_pago"] not in metodos_validos:
             errores.append("Seleccione un método de pago válido.")
         
+        # Validar mascota si hay servicios
+        if hay_servicios:
+            if not datos["mascota_id"]:
+                errores.append("Debe seleccionar una mascota para la cita.")
+            elif not Mascota.objects.filter(id=datos["mascota_id"], propietario=request.user).exists():
+                errores.append("La mascota seleccionada no es válida.")
+
+        # Validar fecha de cita si hay servicios
+        if hay_servicios and not datos["fecha_cita"]:
+            errores.append("Debe seleccionar una fecha y hora para la cita.")
+        elif hay_servicios and datos["fecha_cita"]:
+            fecha_cita = parse_datetime(datos["fecha_cita"])
+            if fecha_cita is None:
+                errores.append("La fecha y hora de la cita no es válida.")
+            elif fecha_cita.weekday() == 6:  # Domingo = 6
+                errores.append("No atendemos los domingos.")
+            elif fecha_cita.hour < 8 or fecha_cita.hour >= 17:
+                errores.append("El horario de atención es de 8:00 a.m. a 5:00 p.m.")
+
         # Validar productos
         for item in items:
             if item["tipo"] == "producto":
@@ -137,6 +169,7 @@ def confirmar_pedido(request):
                     notas=datos["notas"],
                     total=total,
                 )
+                
                 for item in items:
                     if item["tipo"] == "producto":
                         producto = item["producto"]
@@ -160,9 +193,27 @@ def confirmar_pedido(request):
                             precio_unitario=servicio.precio,
                             cantidad=item["cantidad"],
                         )
+                        
+                        
+                        if datos["fecha_cita"] and datos["mascota_id"]:
+                            fecha_cita_naive = parse_datetime(datos["fecha_cita"])
+                            # Hacer el datetime "aware" con la zona horaria del proyecto
+                            fecha_cita = timezone.make_aware(fecha_cita_naive)
+                            
+                            mascota = Mascota.objects.get(id=datos["mascota_id"], propietario=request.user)
+                            
+                            Cita.objects.create(
+                                cliente=request.user,
+                                mascota=mascota,  
+                                servicio=servicio,
+                                fecha_hora=fecha_cita,
+                                estado="PROGRAMADA",
+                            )
 
             carrito.vaciar(request)
             messages.success(request, f"¡Gracias por su compra! Su pedido #{pedido.id} fue registrado.")
+            if hay_servicios:
+                messages.success(request, f"📅 Tu cita fue agendada para el {datos['fecha_cita'].replace('T', ' ')}")
             return redirect("detalle_pedido", id=pedido.id)
 
     contexto = {
@@ -171,6 +222,8 @@ def confirmar_pedido(request):
         "datos": datos,
         "errores": errores,
         "metodos_pago": Pedido.METODOS_PAGO,
+        "hay_servicios": hay_servicios,
+        "mascotas_del_cliente": mascotas_del_cliente, 
     }
     return render(request, "app_pedidos/confirmar.html", contexto)
 

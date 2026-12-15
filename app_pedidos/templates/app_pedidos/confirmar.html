@@ -12,7 +12,13 @@
     <ul class="list-group mb-2">
       {% for item in items %}
       <li class="list-group-item d-flex justify-content-between">
-        <span>{{ item.cantidad }} × {{ item.producto.nombre }}</span>
+        <span>
+          {% if item.tipo == "producto" %}
+          📦 {{ item.cantidad }} × {{ item.producto.nombre }}
+          {% else %}
+          ✂️ {{ item.cantidad }} × {{ item.servicio.nombre }}
+          {% endif %}
+        </span>
         <span>${{ item.subtotal|floatformat:0 }}</span>
       </li>
       {% endfor %}
@@ -44,6 +50,37 @@
         <label class="form-label" for="notas">Notas para el domiciliario (opcional)</label>
         <input class="form-control" type="text" id="notas" name="notas" value="{{ datos.notas }}">
       </div>
+      {% if hay_servicios %}
+      <div class="alert alert-info mt-3">
+        <h5>📅 Agenda tu cita</h5>
+        <p class="mb-2">Has incluido servicios en tu carrito. Por favor, completa los datos de la cita:</p>
+
+        <div class="mb-3">
+          <label for="mascota_id" class="form-label">🐾 Mascota</label>
+          <select class="form-select" id="mascota_id" name="mascota_id" required>
+            <option value="" disabled {% if not datos.mascota_id %}selected{% endif %}>Seleccione una mascota</option>
+            {% for mascota in mascotas_del_cliente %}
+            <option value="{{ mascota.id }}" {% if datos.mascota_id == mascota.id|stringformat:"d" %}selected{% endif %}>
+              {{ mascota.nombre }} ({{ mascota.get_especie_display }})
+            </option>
+            {% endfor %}
+          </select>
+          {% if not mascotas_del_cliente %}
+          <div class="form-text text-danger">
+            ⚠️ No tienes mascotas registradas.
+            <a href="{% url 'nueva_mascota' %}">Registra una mascota aquí</a> antes de agendar.
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="fecha_cita" class="form-label">📆 Fecha y hora preferida</label>
+          <input type="datetime-local" class="form-control" id="fecha_cita" name="fecha_cita"
+            value="{{ datos.fecha_cita }}" required>
+          <div class="form-text">Atendemos de lunes a sábado, 8:00 a.m. - 5:00 p.m.</div>
+        </div>
+      </div>
+      {% endif %}
       <div class="d-flex gap-2 mt-3">
         <button class="btn-patitas" type="submit">Realizar pedido</button>
         <a class="btn-patitas-outline" href="{% url 'ver_carrito' %}">Volver al carrito</a>
