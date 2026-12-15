@@ -195,7 +195,6 @@ JAZZMIN_SETTINGS = {
         "auth.Group": "fas fa-users",
     },
     "changeform_format": "horizontal_tabs",
-    "default_ui_theme": "Cerulean",
 }
 
 JAZZMIN_UI_TWEAKS = {
@@ -210,7 +209,6 @@ JAZZMIN_UI_TWEAKS = {
     "navbar_fixed": False,
     "layout_boxed": False,
     "footer_fixed": False,
-    "sidebar_fixed": False,
     "sidebar": "sidebar-dark-primary",
     "sidebar_nav_small_text": False,
     "sidebar_disable_expand": False,

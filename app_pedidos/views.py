@@ -101,7 +101,7 @@ def confirmar_pedido(request):
     # Verificar si hay servicios en el carrito
     hay_servicios = any(item["tipo"] == "servicio" for item in items)
 
-    # ✅ Obtener mascotas del usuario (para el selector)
+    # Obtener mascotas del usuario (para el selector)
     mascotas_del_cliente = Mascota.objects.filter(propietario=request.user) if hay_servicios else []
 
     perfil = Perfil.objects.filter(usuario=request.user).first()
@@ -110,7 +110,7 @@ def confirmar_pedido(request):
         "metodo_pago": "CONTRAENTREGA",
         "notas": "",
         "fecha_cita": "",
-        "mascota_id": "",  
+        "mascota_id": "",
     }
     errores = []
 
@@ -120,7 +120,7 @@ def confirmar_pedido(request):
             "metodo_pago": request.POST.get("metodo_pago", ""),
             "notas": request.POST.get("notas", "").strip(),
             "fecha_cita": request.POST.get("fecha_cita", "").strip(),
-            "mascota_id": request.POST.get("mascota_id", "").strip(), 
+            "mascota_id": request.POST.get("mascota_id", "").strip(),
         }
         metodos_validos = [codigo for codigo, _ in Pedido.METODOS_PAGO]
 
@@ -143,10 +143,17 @@ def confirmar_pedido(request):
             fecha_cita = parse_datetime(datos["fecha_cita"])
             if fecha_cita is None:
                 errores.append("La fecha y hora de la cita no es válida.")
-            elif fecha_cita.weekday() == 6:  # Domingo = 6
-                errores.append("No atendemos los domingos.")
-            elif fecha_cita.hour < 8 or fecha_cita.hour >= 17:
-                errores.append("El horario de atención es de 8:00 a.m. a 5:00 p.m.")
+            else:
+                # Hacer el datetime "aware" antes de comparar
+                if timezone.is_naive(fecha_cita):
+                    fecha_cita = timezone.make_aware(fecha_cita)
+                
+                if fecha_cita < timezone.now():
+                    errores.append("No puedes agendar una cita en el pasado.")
+                elif fecha_cita.weekday() == 6:
+                    errores.append("No atendemos los domingos.")
+                elif fecha_cita.hour < 8 or fecha_cita.hour >= 17:
+                    errores.append("El horario de atención es de 8:00 a.m. a 5:00 p.m.")
 
         # Validar productos
         for item in items:
@@ -194,17 +201,18 @@ def confirmar_pedido(request):
                             cantidad=item["cantidad"],
                         )
                         
-                        
+                        # Crear la cita automáticamente
                         if datos["fecha_cita"] and datos["mascota_id"]:
-                            fecha_cita_naive = parse_datetime(datos["fecha_cita"])
+                            fecha_cita = parse_datetime(datos["fecha_cita"])
                             # Hacer el datetime "aware" con la zona horaria del proyecto
-                            fecha_cita = timezone.make_aware(fecha_cita_naive)
+                            if timezone.is_naive(fecha_cita):
+                                fecha_cita = timezone.make_aware(fecha_cita)
                             
                             mascota = Mascota.objects.get(id=datos["mascota_id"], propietario=request.user)
                             
                             Cita.objects.create(
                                 cliente=request.user,
-                                mascota=mascota,  
+                                mascota=mascota,
                                 servicio=servicio,
                                 fecha_hora=fecha_cita,
                                 estado="PROGRAMADA",
@@ -212,8 +220,16 @@ def confirmar_pedido(request):
 
             carrito.vaciar(request)
             messages.success(request, f"¡Gracias por su compra! Su pedido #{pedido.id} fue registrado.")
+            
+            # Mensaje mejorado según cantidad de servicios
             if hay_servicios:
-                messages.success(request, f"📅 Tu cita fue agendada para el {datos['fecha_cita'].replace('T', ' ')}")
+                cantidad_servicios = sum(1 for item in items if item["tipo"] == "servicio")
+                fecha_legible = datos["fecha_cita"].replace("T", " ")
+                if cantidad_servicios == 1:
+                    messages.success(request, f"📅 Tu cita fue agendada para el {fecha_legible}")
+                else:
+                    messages.success(request, f"📅 Se agendaron {cantidad_servicios} servicios para el {fecha_legible}")
+            
             return redirect("detalle_pedido", id=pedido.id)
 
     contexto = {
@@ -223,7 +239,7 @@ def confirmar_pedido(request):
         "errores": errores,
         "metodos_pago": Pedido.METODOS_PAGO,
         "hay_servicios": hay_servicios,
-        "mascotas_del_cliente": mascotas_del_cliente, 
+        "mascotas_del_cliente": mascotas_del_cliente,
     }
     return render(request, "app_pedidos/confirmar.html", contexto)
 

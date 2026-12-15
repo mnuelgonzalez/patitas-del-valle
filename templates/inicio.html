@@ -4,11 +4,11 @@
 
 {% block contenido %}
 <section class="hero-patitas text-center mb-5">
-  <h1 class="display-5">Todo para su mejor amigo, en Cali</h1>
+  <h1 class="display-5">Todo lo que tu mejor amigo necesita, en un solo lugar en Cali.</h1>
   <p class="lead">Alimento, accesorios y servicios de peluquería, veterinaria y paseos con cita.</p>
   <div class="mt-4">
     <a class="btn-patitas me-2" href="{% url 'lista_productos' %}">Ver productos</a>
-    <a class="btn-patitas-outline btn-lg" href="{% url 'lista_servicios' %}">Agendar un servicio</a>
+    <a class="btn-patitas btn-lg" href="{% url 'lista_servicios' %}">Agendar un servicio</a>
   </div>
 </section>
 
@@ -34,7 +34,8 @@
   {% endfor %}
 </div>
 
-<h2 class="mb-3 texto-coral">Nuestros servicios</h2>
+{# Servicios (ahora con subtítulo más discreto) #}
+<h3 class="h5 texto-morado mb-3">Servicios con cita</h3>
 <div class="row g-3">
   {% for servicio in servicios %}
   <div class="col-md-4">

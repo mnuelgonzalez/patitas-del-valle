@@ -14,9 +14,9 @@
       <li class="list-group-item d-flex justify-content-between">
         <span>
           {% if item.tipo == "producto" %}
-          📦 {{ item.cantidad }} × {{ item.producto.nombre }}
+            📦 {{ item.cantidad }} × {{ item.producto.nombre }}
           {% else %}
-          ✂️ {{ item.cantidad }} × {{ item.servicio.nombre }}
+            ✂️ {{ item.cantidad }} × {{ item.servicio.nombre }}
           {% endif %}
         </span>
         <span>${{ item.subtotal|floatformat:0 }}</span>
@@ -26,7 +26,9 @@
         <span>Total</span><span class="precio">${{ total|floatformat:0 }}</span>
       </li>
     </ul>
-    <a href="{% url 'ver_carrito' %}">← Modificar carrito</a>
+    <div class="mt-3">
+      <a href="{% url 'ver_carrito' %}" class="btn-patitas-outline btn-sm">Modificar carrito</a>
+    </div>
   </div>
 
   <div class="col-md-6">
@@ -50,10 +52,14 @@
         <label class="form-label" for="notas">Notas para el domiciliario (opcional)</label>
         <input class="form-control" type="text" id="notas" name="notas" value="{{ datos.notas }}">
       </div>
+
       {% if hay_servicios %}
       <div class="alert alert-info mt-3">
-        <h5>📅 Agenda tu cita</h5>
-        <p class="mb-2">Has incluido servicios en tu carrito. Por favor, completa los datos de la cita:</p>
+        <h5>📅 Agenda tus servicios</h5>
+        <p class="mb-2">
+          Has incluido servicios en tu carrito. Elige el día y hora en que quieres venir
+          (todos los servicios se agendarán para ese momento):
+        </p>
 
         <div class="mb-3">
           <label for="mascota_id" class="form-label">🐾 Mascota</label>
@@ -76,11 +82,13 @@
         <div class="mb-3">
           <label for="fecha_cita" class="form-label">📆 Fecha y hora preferida</label>
           <input type="datetime-local" class="form-control" id="fecha_cita" name="fecha_cita"
-            value="{{ datos.fecha_cita }}" required>
+            value="{{ datos.fecha_cita }}" required
+            min="{% now 'Y-m-d\TH:i' %}">
           <div class="form-text">Atendemos de lunes a sábado, 8:00 a.m. - 5:00 p.m.</div>
         </div>
       </div>
       {% endif %}
+
       <div class="d-flex gap-2 mt-3">
         <button class="btn-patitas" type="submit">Realizar pedido</button>
         <a class="btn-patitas-outline" href="{% url 'ver_carrito' %}">Volver al carrito</a>

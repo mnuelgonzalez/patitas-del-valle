@@ -5,7 +5,7 @@ Proyecto integrador del curso de Django (SENA – ADSO).
 ## Instalación
 
 1. `python -m venv ev_patitas`
-2. `ev_patitas\Scripts\activate` (Linux/macOS: `source ev_patitas/bin/activate`)
+2. `ev_patitas\Scripts\activate`
 3. `pip install -r requirements.txt`
 4. `python manage.py migrate`
 5. `python manage.py createsuperuser`
@@ -15,4 +15,4 @@ Proyecto integrador del curso de Django (SENA – ADSO).
 
 Ingrese como administrador y pulse «Cargar» en el menú.
 
-## Pruebas
+
