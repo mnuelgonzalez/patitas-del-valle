@@ -13,10 +13,8 @@
 
 <body>
 
-  <!-- ===== NAVBAR SUPERIOR (limpio) ===== -->
   <nav class="navbar nav-patitas">
     <div class="container">
-      <!-- Botón hamburguesa que abre el menú lateral -->
       <button class="btn-menu-lateral" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuLateral"
         aria-controls="menuLateral" aria-label="Abrir menú">
         ☰
@@ -27,7 +25,6 @@
       </a>
 
       <ul class="navbar-nav ms-auto flex-row align-items-center gap-2">
-        <!-- Carrito siempre visible -->
         <li class="nav-item">
           <a class="nav-link" href="{% url 'ver_carrito' %}">
             🛒 <span class="badge bg-warning text-dark">{{ carrito_cantidad }}</span>
@@ -53,7 +50,6 @@
     </div>
   </nav>
 
-  <!-- ===== MENÚ LATERAL (OFFCANVAS) ===== -->
   <div class="offcanvas offcanvas-start menu-lateral" tabindex="-1" id="menuLateral"
     aria-labelledby="menuLateralLabel">
     <div class="offcanvas-header">
@@ -62,7 +58,6 @@
     </div>
     <div class="offcanvas-body">
 
-      <!-- Sección general -->
       <ul class="nav flex-column">
         <li class="nav-item">
           <a class="nav-link-lateral" href="{% url 'inicio' %}">🏠 Inicio</a>
@@ -78,7 +73,6 @@
         </li>
       </ul>
 
-      <!-- Sección cliente -->
       {% if user.is_authenticated %}
       <h6 class="seccion-lateral">Mi cuenta</h6>
       <ul class="nav flex-column">
@@ -107,7 +101,6 @@
       </ul>
       {% endif %}
 
-      <!-- Sección administrador -->
       {% if perms.app_catalogo.change_producto %}
       <h6 class="seccion-lateral">Administración</h6>
       <ul class="nav flex-column">
@@ -119,17 +112,9 @@
         </li>
       </ul>
       {% endif %}
-
-      <!-- Marcadores del cuaderno (por si se necesitan en el futuro) -->
-      {# menu-izquierda #}
-      {# menu-carrito #}
-      {# menu-derecha #}
-      {# menu-citas #}
-
     </div>
   </div>
 
-  <!-- ===== CONTENIDO PRINCIPAL ===== -->
   <main class="container my-5">
 
     {% for mensaje in messages %}
@@ -142,7 +127,6 @@
     {% block contenido %}{% endblock %}
   </main>
 
-  <!-- ===== FOOTER ===== -->
   <footer class="footer-patitas">
     <div class="container">
       <p class="mb-1">
