@@ -4,7 +4,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from app_catalogo.models import Producto
+from app_catalogo.models import Producto, Servicio
 from app_usuarios.models import Perfil
 from app_usuarios.permisos import es_administrador
 
@@ -19,9 +19,10 @@ def ver_carrito(request):
 
 @require_POST
 def agregar_al_carrito(request, id):
+    """Agrega un producto al carrito."""
     producto = get_object_or_404(Producto, id=id, disponible=True)
     cantidad = max(1, carrito.entero(request.POST.get("cantidad"), 1))
-    ya_en_carrito = carrito.cantidad_de(request, producto.id)
+    ya_en_carrito = carrito.cantidad_de_producto(request, producto.id)
 
     if ya_en_carrito + cantidad > producto.stock:
         disponibles = max(0, producto.stock - ya_en_carrito)
@@ -31,28 +32,52 @@ def agregar_al_carrito(request, id):
         )
         return redirect("detalle_producto", id=producto.id)
 
-    carrito.agregar(request, producto.id, cantidad)
+    carrito.agregar_producto(request, producto.id, cantidad)
     messages.success(request, f"«{producto.nombre}» se agregó al carrito.")
     return redirect("ver_carrito")
 
 
 @require_POST
-def actualizar_carrito(request, id):
-    producto = get_object_or_404(Producto, id=id)
-    cantidad = carrito.entero(request.POST.get("cantidad"), 1)
-
-    if cantidad > producto.stock:
-        messages.error(request, f"Solo hay {producto.stock} unidad(es) de «{producto.nombre}».")
-    else:
-        carrito.fijar(request, producto.id, cantidad)
-        messages.info(request, "Carrito actualizado.")
+def agregar_servicio_al_carrito(request, id):
+    """Agrega un servicio al carrito."""
+    servicio = get_object_or_404(Servicio, id=id, activo=True)
+    cantidad = max(1, carrito.entero(request.POST.get("cantidad"), 1))
+    
+    carrito.agregar_servicio(request, servicio.id, cantidad)
+    messages.success(request, f"«{servicio.nombre}» se agregó al carrito.")
     return redirect("ver_carrito")
 
 
 @require_POST
-def quitar_del_carrito(request, id):
-    carrito.quitar(request, id)
-    messages.info(request, "Producto retirado del carrito.")
+def actualizar_carrito(request, id, tipo):
+    """Actualiza la cantidad de un producto o servicio en el carrito."""
+    if tipo == "producto":
+        producto = get_object_or_404(Producto, id=id)
+        cantidad = carrito.entero(request.POST.get("cantidad"), 1)
+        
+        if cantidad > producto.stock:
+            messages.error(request, f"Solo hay {producto.stock} unidad(es) de «{producto.nombre}».")
+        else:
+            carrito.fijar_producto(request, producto.id, cantidad)
+            messages.info(request, "Carrito actualizado.")
+    elif tipo == "servicio":
+        servicio = get_object_or_404(Servicio, id=id)
+        cantidad = carrito.entero(request.POST.get("cantidad"), 1)
+        carrito.fijar_servicio(request, servicio.id, cantidad)
+        messages.info(request, "Carrito actualizado.")
+    
+    return redirect("ver_carrito")
+
+
+@require_POST
+def quitar_del_carrito(request, id, tipo):
+    """Quita un producto o servicio del carrito."""
+    if tipo == "producto":
+        carrito.quitar_producto(request, id)
+        messages.info(request, "Producto retirado del carrito.")
+    elif tipo == "servicio":
+        carrito.quitar_servicio(request, id)
+        messages.info(request, "Servicio retirado del carrito.")
     return redirect("ver_carrito")
 
 
@@ -62,11 +87,12 @@ def vaciar_carrito(request):
     messages.info(request, "Su carrito quedó vacío.")
     return redirect("ver_carrito")
 
+
 @login_required
 def confirmar_pedido(request):
     items, total = carrito.detallar(request)
     if not items:
-        messages.warning(request, "Su carrito está vacío. Agregue productos antes de confirmar.")
+        messages.warning(request, "Su carrito está vacío. Agregue productos o servicios antes de confirmar.")
         return redirect("lista_productos")
 
     perfil = Perfil.objects.filter(usuario=request.user).first()
@@ -89,18 +115,20 @@ def confirmar_pedido(request):
             errores.append("La dirección de entrega es obligatoria.")
         if datos["metodo_pago"] not in metodos_validos:
             errores.append("Seleccione un método de pago válido.")
+        
+        # Validar productos
         for item in items:
-            producto = item["producto"]
-            if not producto.disponible:
-                errores.append(f"«{producto.nombre}» ya no está disponible.")
-            elif item["cantidad"] > producto.stock:
-                errores.append(f"Solo quedan {producto.stock} unidad(es) de «{producto.nombre}».")
+            if item["tipo"] == "producto":
+                producto = item["producto"]
+                if not producto.disponible:
+                    errores.append(f"«{producto.nombre}» ya no está disponible.")
+                elif item["cantidad"] > producto.stock:
+                    errores.append(f"Solo quedan {producto.stock} unidad(es) de «{producto.nombre}».")
 
         if total < 20000:
             errores.append("El valor mínimo del pedido es $20.000.")
             
         if not errores:
-            # transaction.atomic: o se guarda TODO el pedido, o no se guarda nada.
             with transaction.atomic():
                 pedido = Pedido.objects.create(
                     cliente=request.user,
@@ -110,16 +138,28 @@ def confirmar_pedido(request):
                     total=total,
                 )
                 for item in items:
-                    producto = item["producto"]
-                    DetallePedido.objects.create(
-                        pedido=pedido,
-                        producto=producto,
-                        nombre_producto=producto.nombre,
-                        precio_unitario=producto.precio,
-                        cantidad=item["cantidad"],
-                    )
-                    producto.stock -= item["cantidad"]
-                    producto.save(update_fields=["stock"])
+                    if item["tipo"] == "producto":
+                        producto = item["producto"]
+                        DetallePedido.objects.create(
+                            pedido=pedido,
+                            producto=producto,
+                            servicio=None,
+                            nombre_producto=producto.nombre,
+                            precio_unitario=producto.precio,
+                            cantidad=item["cantidad"],
+                        )
+                        producto.stock -= item["cantidad"]
+                        producto.save(update_fields=["stock"])
+                    elif item["tipo"] == "servicio":
+                        servicio = item["servicio"]
+                        DetallePedido.objects.create(
+                            pedido=pedido,
+                            producto=None,
+                            servicio=servicio,
+                            nombre_producto=servicio.nombre,
+                            precio_unitario=servicio.precio,
+                            cantidad=item["cantidad"],
+                        )
 
             carrito.vaciar(request)
             messages.success(request, f"¡Gracias por su compra! Su pedido #{pedido.id} fue registrado.")

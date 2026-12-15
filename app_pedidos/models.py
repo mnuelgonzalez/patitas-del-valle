@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 
-from app_catalogo.models import Producto
+from app_catalogo.models import Producto, Servicio 
 
 
 class Pedido(models.Model):
@@ -51,11 +51,23 @@ class DetallePedido(models.Model):
         on_delete=models.CASCADE,
         related_name="detalles"
     )
+   
     producto = models.ForeignKey(
-        Producto,
-        on_delete=models.PROTECT
+        Producto, 
+        on_delete=models.PROTECT, 
+        null=True, 
+        blank=True,
+        verbose_name="Producto (si aplica)"
     )
-    nombre_producto = models.CharField(max_length=120)  # ✅ Nombre correcto
+    servicio = models.ForeignKey(
+        Servicio, 
+        on_delete=models.PROTECT, 
+        null=True, 
+        blank=True,
+        verbose_name="Servicio (si aplica)"
+    )
+    
+    nombre_producto = models.CharField(max_length=120, verbose_name="Nombre del producto o servicio")
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     cantidad = models.PositiveIntegerField()
 
@@ -65,6 +77,3 @@ class DetallePedido(models.Model):
 
     def __str__(self):
         return f"{self.cantidad} x {self.nombre_producto}"
-
-    def __str__(self):
-        return f"{self.cantidad} x {self.nombre_copiado}"

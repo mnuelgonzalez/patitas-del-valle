@@ -19,8 +19,17 @@
           <span class="text-muted ms-2">· {{ servicio.duracion_minutos }} min</span>
         </p>
       </div>
-      <div class="card-footer bg-transparent border-0 pb-3">
-        <a class="btn-patitas btn-sm" href="{% url 'agendar' servicio.id %}">Agendar cita</a>
+      <div class="card-footer bg-transparent border-0 pb-3 d-flex flex-column gap-2">
+        <form method="post" action="{% url 'agregar_servicio_al_carrito' servicio.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-patitas btn-sm w-100">
+            🛒 Agregar al carrito
+          </button>
+        </form>
+        {# Botón existente para agendar cita #}
+        <a class="btn-patitas-outline btn-sm w-100 text-center" href="{% url 'agendar' servicio.id %}">
+          📅 Agendar cita
+        </a>
       </div>
     </div>
   </div>
